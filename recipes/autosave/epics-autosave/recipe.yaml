@@ -1,0 +1,62 @@
+schema_version: 1
+
+context:
+  name: epics-autosave
+  version: "6.0.0"
+  tag: R6-0
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/epics-modules/autosave/archive/refs/tags/${{ tag }}.tar.gz
+  sha256: 73b00123790e813b413dd87f573f9806be1fd36a66c0014cee85a75b6f62cc7c
+
+build:
+  number: 0
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - ${{ stdlib('c') }}
+    - make
+    - perl
+  host:
+    - epics-base
+  run_exports:
+    - ${{ pin_subpackage(name, upper_bound='x.x.x') }}
+
+tests:
+  - package_contents:
+      files:
+        exists:
+          - if: linux
+            then: epics/lib/*/libautosave.so
+          - if: osx
+            then: epics/lib/*/libautosave.dylib
+          - if: win
+            then:
+              - epics/bin/windows-x64/autosave.dll
+              - epics/lib/windows-x64/autosave.lib
+          - if: unix
+            then: epics/bin/*/asVerify
+          - if: win
+            then: epics/bin/windows-x64/asVerify.exe
+          - epics/dbd/asSupport.dbd
+          - epics/db/save_restoreStatus.db
+        not_exists:
+          - if: unix
+            then: epics/lib/*/libautosave.a
+
+about:
+  homepage: https://epics-modules.github.io/autosave/
+  repository: https://github.com/epics-modules/autosave
+  summary: "EPICS module for automatically saving and restoring process variable values"
+  license: EPICS
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - jwlodek

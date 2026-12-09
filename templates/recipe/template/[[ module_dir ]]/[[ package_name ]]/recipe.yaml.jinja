@@ -1,0 +1,95 @@
+[% set all_platforms = ['linux-64', 'linux-aarch64', 'osx-64', 'osx-arm64', 'win-64'] %]
+[% set skipped = all_platforms | reject('in', platforms) | list %]
+schema_version: 1
+
+context:
+  name: [[ package_name ]]
+  version: "[[ version ]]"
+  tag: [[ tag ]]
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/[[ upstream_repo ]]/archive/refs/tags/${{ tag }}.tar.gz
+  sha256: [[ sha256 ]]
+
+build:
+  number: 0
+[% if skipped %]
+  skip:
+[% for p in skipped %]
+    - target_platform == "[[ p ]]"
+[% endfor %]
+[% endif %]
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - ${{ stdlib('c') }}
+    - make
+    - perl
+[% for dep in extra_build_deps %]
+    - [[ dep ]]
+[% endfor %]
+  host:
+    - epics-base
+[% for dep in epics_deps.values() | unique %]
+    - [[ dep ]]
+[% endfor %]
+[% for dep in cf_host_deps %]
+    - [[ dep ]]
+[% endfor %]
+  run_exports:
+    - ${{ pin_subpackage(name, upper_bound='x.x.x') }}
+
+tests:
+  - package_contents:
+      files:
+        exists:
+[% for lib in libraries %]
+          - if: linux
+            then: epics/lib/*/lib[[ lib ]].so
+          - if: osx
+            then: epics/lib/*/lib[[ lib ]].dylib
+          - if: win
+            then:
+              - epics/bin/windows-x64/[[ lib ]].dll
+              - epics/lib/windows-x64/[[ lib ]].lib
+[% endfor %]
+[% for tool in tools %]
+          - if: unix
+            then: epics/bin/*/[[ tool ]]
+          - if: win
+            then: epics/bin/windows-x64/[[ tool ]].exe
+[% endfor %]
+[% for dbd in dbd_files %]
+          - epics/dbd/[[ dbd ]]
+[% endfor %]
+[% for header in headers %]
+          - epics/include/[[ header ]]
+[% endfor %]
+[% if libraries %]
+        not_exists:
+[% for lib in libraries %]
+          - if: unix
+            then: epics/lib/*/lib[[ lib ]].a
+[% endfor %]
+[% endif %]
+
+about:
+  homepage: [[ homepage ]]
+  repository: https://github.com/[[ upstream_repo ]]
+  summary: [[ summary | tojson ]]
+  license: [[ license ]]
+  license_file: [[ license_file ]]
+[% if maintainers %]
+
+extra:
+  recipe-maintainers:
+[% for handle in maintainers %]
+    - [[ handle ]]
+[% endfor %]
+[% endif %]

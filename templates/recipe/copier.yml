@@ -1,0 +1,136 @@
+_subdirectory: template
+_templates_suffix: .jinja
+# Square-bracket delimiters keep rattler-build's ${{ ... }} expressions literal.
+_envops:
+  block_start_string: "[%"
+  block_end_string: "%]"
+  variable_start_string: "[["
+  variable_end_string: "]]"
+  comment_start_string: "[#"
+  comment_end_string: "#]"
+  keep_trailing_newline: true
+  trim_blocks: true
+  lstrip_blocks: true
+
+module_name:
+  type: str
+  help: Upstream module name (e.g. autosave, iocStats, StreamDevice)
+  validator: "[% if not module_name %]Required[% endif %]"
+
+package_name:
+  type: str
+  help: Conda package name
+  default: "epics-[[ module_name | lower | replace('_', '-') ]]"
+  validator: "[% if not package_name.startswith('epics-') %]Must start with epics-[% endif %]"
+
+module_dir:
+  type: str
+  help: Directory under recipes/ grouping this module's recipes
+  default: "[[ package_name[6:] ]]"
+  when: false
+
+upstream_repo:
+  type: str
+  help: GitHub repository (owner/name)
+  default: "epics-modules/[[ module_name ]]"
+
+version:
+  type: str
+  help: Package version (three parts, e.g. 6.0.0)
+  validator: "[% if version.split('.') | length != 3 %]Use a three-part version[% endif %]"
+
+tag:
+  type: str
+  help: Upstream git tag
+  default: "R[[ version | replace('.', '-') ]]"
+
+sha256:
+  type: str
+  help: "sha256 of https://github.com/<upstream_repo>/archive/refs/tags/<tag>.tar.gz"
+  validator: "[% if sha256 | length != 64 %]Expected a 64-character sha256[% endif %]"
+
+summary:
+  type: str
+  help: One-line package summary
+
+homepage:
+  type: str
+  default: "https://github.com/[[ upstream_repo ]]"
+
+license:
+  type: str
+  help: License (SPDX identifier where one exists)
+  default: EPICS
+
+license_file:
+  type: str
+  default: LICENSE
+
+epics_deps:
+  type: yaml
+  help: "RELEASE macro -> package map, e.g. {ASYN: epics-asyn, SNCSEQ: epics-sncseq}"
+  default: "{}"
+
+cf_host_deps:
+  type: yaml
+  help: "Extra conda-forge host dependencies, e.g. [libusb, libtirpc]"
+  default: "[]"
+
+extra_build_deps:
+  type: yaml
+  help: "Extra build tools, e.g. [re2c]"
+  default: "[]"
+
+libraries:
+  type: yaml
+  help: Shared libraries the module installs (names without lib prefix or suffix)
+  default: "['[[ module_name ]]']"
+
+dbd_files:
+  type: yaml
+  help: "DBD files to test for, e.g. [asSupport.dbd]"
+  default: "[]"
+
+headers:
+  type: yaml
+  help: Headers to test for (relative to include/)
+  default: "[]"
+
+tools:
+  type: yaml
+  help: Executables the module installs into bin/<arch>
+  default: "[]"
+
+filter_dirs:
+  type: yaml
+  help: "Top-level Makefile directories to skip (e.g. [iocs, iocBoot, example])"
+  default: "[]"
+
+platforms:
+  type: str
+  multiselect: true
+  choices:
+    - linux-64
+    - linux-aarch64
+    - osx-64
+    - osx-arm64
+    - win-64
+  default: [linux-64, linux-aarch64, osx-64, osx-arm64, win-64]
+
+maintainers:
+  type: yaml
+  help: GitHub handles of recipe maintainers
+  default: "[]"
+
+opi_types:
+  type: str
+  help: Screen types to package as epics-<module>-op-<type> (empty for none)
+  multiselect: true
+  choices: [adl, edl, ui, opi, bob]
+  default: []
+
+op_dir:
+  type: str
+  help: Directory holding op/<type> screens in the source tree
+  default: "[[ module_name ]]App/op"
+  when: "[[ opi_types | length > 0 ]]"

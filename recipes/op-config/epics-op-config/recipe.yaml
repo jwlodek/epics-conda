@@ -1,0 +1,42 @@
+schema_version: 1
+
+context:
+  name: epics-op-config
+  version: "1.0.0"
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    - mkdir -p "${PREFIX}/etc/conda/activate.d" "${PREFIX}/etc/conda/deactivate.d"
+    - for ext in sh bat; do cp "${RECIPE_DIR}/activate.${ext}" "${PREFIX}/etc/conda/activate.d/${PKG_NAME}_activate.${ext}"; cp "${RECIPE_DIR}/deactivate.${ext}" "${PREFIX}/etc/conda/deactivate.d/${PKG_NAME}_deactivate.${ext}"; done
+
+tests:
+  - package_contents:
+      files:
+        - etc/conda/activate.d/epics-op-config_activate.sh
+        - etc/conda/activate.d/epics-op-config_activate.bat
+        - etc/conda/deactivate.d/epics-op-config_deactivate.sh
+        - etc/conda/deactivate.d/epics-op-config_deactivate.bat
+  - script:
+      - test "${EPICS_DISPLAY_PATH%%:*}" = "${CONDA_PREFIX}/share/epics/op/adl"
+      - test "${CAQTDM_DISPLAY_PATH%%:*}" = "${CONDA_PREFIX}/share/epics/op/ui"
+      - test "${EDMDATAFILES%%:*}" = "${CONDA_PREFIX}/share/epics/op/edl"
+
+about:
+  summary: Adds the shared EPICS operator screen directories to display manager search paths
+  description: |
+    Screen packages (epics-<module>-op-<type>) install into
+    $PREFIX/share/epics/op/<type>/. This package prepends those directories to
+    EPICS_DISPLAY_PATH (MEDM), CAQTDM_DISPLAY_PATH (caQtDM) and EDMDATAFILES (EDM).
+    Phoebus (.bob) and CS-Studio BOY (.opi) have no search path variable; open
+    screens from $PREFIX/share/epics/op/bob or .../opi directly.
+  license: BSD-3-Clause
+
+extra:
+  recipe-maintainers:
+    - jwlodek

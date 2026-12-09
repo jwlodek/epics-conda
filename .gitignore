@@ -1,0 +1,5 @@
+.pixi/
+.ci/
+channel/
+output/
+__pycache__/

@@ -1,0 +1,78 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - run: pixi run lint
+
+  build:
+    name: build (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux-64, runner: ubuntu-latest }
+          - { platform: linux-aarch64, runner: ubuntu-24.04-arm }
+          - { platform: osx-64, runner: macos-15-intel }
+          - { platform: osx-arm64, runner: macos-15 }
+          - { platform: win-64, runner: windows-2022 }
+    env:
+      # Empty until the prefix.dev channel exists; then dependencies already published are reused.
+      EPICS_CHANNEL_URL: ${{ vars.EPICS_CHANNEL_URL }}
+      EPICS_OUTPUT_DIR: ${{ github.workspace }}/output
+    steps:
+      - uses: actions/checkout@v5
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - run: pixi run build
+      - run: pixi run check-channel "${{ github.workspace }}/output"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.platform }}
+          path: output/*/*.conda
+          if-no-files-found: ignore
+
+  upload:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.EPICS_CHANNEL_URL != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: prefix-dev/setup-pixi@v0.11.3
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: packages-*
+          path: dist
+          merge-multiple: true
+      - name: Upload to prefix.dev (trusted publishing)
+        shell: bash
+        env:
+          EPICS_CHANNEL_URL: ${{ vars.EPICS_CHANNEL_URL }}
+        run: |
+          shopt -s nullglob
+          packages=(dist/*.conda)
+          if (( ${#packages[@]} == 0 )); then
+            echo "Nothing new to upload"
+            exit 0
+          fi
+          pixi run rattler-build upload prefix --channel "${EPICS_CHANNEL_URL##*/}" "${packages[@]}"

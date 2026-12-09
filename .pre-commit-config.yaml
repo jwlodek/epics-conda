@@ -1,0 +1,17 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        exclude: ^templates/recipe/
+      - id: check-toml
+  - repo: local
+    hooks:
+      - id: sync-common
+        name: recipe helper copies match templates/recipe/common
+        entry: python scripts/sync_common.py --check
+        language: system
+        pass_filenames: false
+        files: ^(recipes/|templates/recipe/common/)

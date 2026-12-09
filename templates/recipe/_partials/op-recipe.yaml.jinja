@@ -1,0 +1,53 @@
+schema_version: 1
+
+context:
+  module_package: [[ package_name ]]
+  version: "[[ version ]]"
+  tag: [[ tag ]]
+  op_dir: [[ op_dir ]]
+  op_type: [[ op_type ]]
+
+package:
+  name: ${{ module_package }}-op-${{ op_type }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/[[ upstream_repo ]]/archive/refs/tags/${{ tag }}.tar.gz
+  sha256: [[ sha256 ]]
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    file: install-op.sh
+    env:
+      OP_DIR: ${{ op_dir }}
+      OP_TYPE: ${{ op_type }}
+
+requirements:
+[% if op_type in ['adl', 'edl', 'ui'] %]
+  run:
+    - epics-op-config
+[% endif %]
+  run_constraints:
+    - ${{ module_package }} ==${{ version }}
+
+tests:
+  - package_contents:
+      files:
+        - share/epics/op/${{ op_type }}/*
+
+about:
+  homepage: [[ homepage ]]
+  repository: https://github.com/[[ upstream_repo ]]
+  summary: [[ ("Operator screens (." ~ op_type ~ ") for " ~ package_name) | tojson ]]
+  license: [[ license ]]
+  license_file: [[ license_file ]]
+[% if maintainers %]
+
+extra:
+  recipe-maintainers:
+[% for handle in maintainers %]
+    - [[ handle ]]
+[% endfor %]
+[% endif %]

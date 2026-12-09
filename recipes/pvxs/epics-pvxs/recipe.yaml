@@ -1,0 +1,114 @@
+schema_version: 1
+
+context:
+  name: epics-pvxs
+  version: "1.5.4"
+  tag: 1.5.4
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/epics-base/pvxs/archive/refs/tags/${{ tag }}.tar.gz
+  sha256: 11bf09452cba3a694c7baa1942ad2ffce29253cfc5e0335e0e460fa52c66a6d7
+
+build:
+  number: 0
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - ${{ stdlib('c') }}
+    - make
+    - perl
+  host:
+    - epics-base
+    - libevent
+  run_constraints:
+    # conda-forge's pvxs uses a different layout and must not be co-installed
+    - pvxs <0a0
+  run_exports:
+    - ${{ pin_subpackage(name, upper_bound='x.x.x') }}
+
+tests:
+  - package_contents:
+      files:
+        exists:
+          - if: linux
+            then: epics/lib/*/libpvxs.so
+          - if: osx
+            then: epics/lib/*/libpvxs.dylib
+          - if: win
+            then:
+              - epics/bin/windows-x64/pvxs.dll
+              - epics/lib/windows-x64/pvxs.lib
+          - if: linux
+            then: epics/lib/*/libpvxsIoc.so
+          - if: osx
+            then: epics/lib/*/libpvxsIoc.dylib
+          - if: win
+            then:
+              - epics/bin/windows-x64/pvxsIoc.dll
+              - epics/lib/windows-x64/pvxsIoc.lib
+          - if: unix
+            then: epics/bin/*/pvxget
+          - if: win
+            then: epics/bin/windows-x64/pvxget.exe
+          - if: unix
+            then: epics/bin/*/pvxput
+          - if: win
+            then: epics/bin/windows-x64/pvxput.exe
+          - if: unix
+            then: epics/bin/*/pvxmonitor
+          - if: win
+            then: epics/bin/windows-x64/pvxmonitor.exe
+          - if: unix
+            then: epics/bin/*/pvxinfo
+          - if: win
+            then: epics/bin/windows-x64/pvxinfo.exe
+          - if: unix
+            then: epics/bin/*/pvxcall
+          - if: win
+            then: epics/bin/windows-x64/pvxcall.exe
+          - if: unix
+            then: epics/bin/*/pvxlist
+          - if: win
+            then: epics/bin/windows-x64/pvxlist.exe
+          - if: unix
+            then: epics/bin/*/pvxvct
+          - if: win
+            then: epics/bin/windows-x64/pvxvct.exe
+          - if: unix
+            then: epics/bin/*/pvxmshim
+          - if: win
+            then: epics/bin/windows-x64/pvxmshim.exe
+          - if: unix
+            then: epics/bin/*/softIocPVX
+          - if: win
+            then: epics/bin/windows-x64/softIocPVX.exe
+          - epics/dbd/pvxsIoc.dbd
+          - epics/include/pvxs/server.h
+          - epics/include/pvxs/client.h
+          - epics/include/pvxs/iochooks.h
+        not_exists:
+          - if: unix
+            then: epics/lib/*/libpvxs.a
+          - if: unix
+            then: epics/lib/*/libpvxsIoc.a
+  - script:
+      - pvxget -V
+      - pvxinfo -V
+      - softIocPVX -V
+
+about:
+  homepage: https://epics-base.github.io/pvxs/
+  repository: https://github.com/epics-base/pvxs
+  summary: "PVAccess protocol library, CLI tools and IOC integration (QSRV2)"
+  license: BSD-4-Clause-UC
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - jwlodek

@@ -1,0 +1,47 @@
+schema_version: 1
+
+context:
+  module_package: epics-autosave
+  version: "6.0.0"
+  tag: R6-0
+  op_dir: asApp/op
+  op_type: edl
+
+package:
+  name: ${{ module_package }}-op-${{ op_type }}
+  version: ${{ version }}
+
+source:
+  url: https://github.com/epics-modules/autosave/archive/refs/tags/${{ tag }}.tar.gz
+  sha256: 73b00123790e813b413dd87f573f9806be1fd36a66c0014cee85a75b6f62cc7c
+
+build:
+  number: 0
+  noarch: generic
+  script:
+    file: install-op.sh
+    env:
+      OP_DIR: ${{ op_dir }}
+      OP_TYPE: ${{ op_type }}
+
+requirements:
+  run:
+    - epics-op-config
+  run_constraints:
+    - ${{ module_package }} ==${{ version }}
+
+tests:
+  - package_contents:
+      files:
+        - share/epics/op/${{ op_type }}/*
+
+about:
+  homepage: https://epics-modules.github.io/autosave/
+  repository: https://github.com/epics-modules/autosave
+  summary: "Operator screens (.edl) for epics-autosave"
+  license: EPICS
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - jwlodek

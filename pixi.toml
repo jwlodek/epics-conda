@@ -1,0 +1,22 @@
+[workspace]
+name = "epics-conda"
+channels = ["conda-forge"]
+platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64"]
+requires-pixi = ">=0.84"
+
+[dependencies]
+python = "3.13.*"
+rattler-build = ">=0.81"
+copier = ">=9.4"
+pyyaml = "*"
+zstandard = "*"
+py-lief = "*"
+pre-commit = "*"
+
+[tasks]
+fetch-pinning = { cmd = "python scripts/fetch_pinning.py", description = "Download conda-forge's pinning file into .ci/" }
+build = { cmd = "python scripts/build.py", depends-on = ["fetch-pinning"], description = "Build recipes (all, or those named) into the channel" }
+check-channel = { cmd = "python scripts/check_channel.py", description = "Check channel packages for clashes and forbidden links" }
+sync-common = { cmd = "python scripts/sync_common.py", description = "Copy the shared build helpers into every recipe" }
+new-recipe = { cmd = "copier copy templates/recipe recipes && python scripts/sync_common.py", description = "Scaffold a new module's recipes" }
+lint = { cmd = "pre-commit run --all-files" }

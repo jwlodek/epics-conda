@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euxo pipefail
+source "${RECIPE_DIR}/epics-common.sh"
+
+epics_begin
+epics_write_release[% for macro in epics_deps %] [[ macro ]][% endfor %]
+
+epics_write_config_site
+# Module feature flags, e.g.: echo "WITH_FOO = YES" >> configure/CONFIG_SITE.local
+[% if filter_dirs %]
+epics_filter_makefile [[ filter_dirs | join(' ') ]]
+[% endif %]
+
+epics_run_make
+epics_run_tests
+epics_remove_static_libs [[ libraries | join(' ') ]]
+epics_fix_macos_install_names

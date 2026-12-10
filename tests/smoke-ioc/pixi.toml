@@ -1,0 +1,46 @@
+[workspace]
+name = "smoke"
+channels = ["file:///home/jwlodek/Workspace/epics-conda/channel", "conda-forge"]
+platforms = ["linux-64"]
+preview = ["pixi-build"]
+
+[dependencies]
+epics-base = "*"
+epics-pvxs = "*"
+epics-autosave = "*"
+make = "*"
+perl = "*"
+c-compiler = "*"
+cxx-compiler = "*"
+python = ">=3.10"
+
+[feature.lint.dependencies]
+pre-commit = "*"
+taplo = "*"
+clang-format = "*"
+
+[feature.opi.dependencies]
+epics-autosave-op-adl = "*"
+epics-autosave-op-bob = "*"
+
+[environments]
+lint = ["lint"]
+opi = { features = ["opi"], no-default-feature = true }
+
+[tasks]
+configure = { cmd = "python tools/configure.py", description = "Point configure/RELEASE.local at this environment's EPICS_BASE" }
+build = { cmd = "make -j{{ jobs }}", args = [{ arg = "jobs", default = "4" }], depends-on = ["configure"] }
+test = { cmd = "make runtests && python tests/smoke.py", depends-on = ["build"], description = "Run unit tests and a headless IOC smoke test" }
+clean = { cmd = "make distclean", depends-on = ["configure"] }
+package = { cmd = "pixi build --output-dir dist", description = "Build the IOC conda package into dist/" }
+
+[feature.lint.tasks]
+lint = { cmd = "pre-commit run --all-files", depends-on = ["build"] }
+
+[package]
+name = "smoke"
+version = "0.1.0"
+
+[package.build.backend]
+name = "pixi-build-rattler-build"
+version = "*"

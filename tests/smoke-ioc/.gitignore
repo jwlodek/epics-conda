@@ -1,0 +1,20 @@
+# EPICS build products
+O.*/
+/bin/
+/lib/
+/db/
+/dbd/
+/include/
+/html/
+/templates/
+/cfg/
+configure/RELEASE.local
+configure/CONFIG_SITE.local
+*.local
+
+# pixi
+.pixi/
+dist/
+# The lock file records local file:// channel paths; commit it once the channel is online.
+pixi.lock
+__pycache__/

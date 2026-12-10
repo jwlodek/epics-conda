@@ -1,0 +1,46 @@
+schema_version: 1
+
+context:
+  name: smoke
+  version: "0.1.0"
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  path: ..
+
+build:
+  number: 0
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - ${{ stdlib('c') }}
+    - make
+    - perl
+  host:
+    - epics-base
+    - epics-pvxs
+    - epics-autosave
+
+tests:
+  - package_contents:
+      files:
+        - if: unix
+          then: epics/bin/*/smoke
+        - if: win
+          then: epics/bin/windows-x64/smoke.exe
+        - epics/dbd/smoke.dbd
+        - epics/db/smoke.db
+        - epics/db/smokeChannels.db
+
+about:
+  summary: "smoke EPICS IOC"
+  license: BSD-3-Clause
+
+extra:
+  recipe-maintainers:
+    - jwlodek

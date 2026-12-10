@@ -1,0 +1,27 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+  # Local hooks use tools from the pixi "lint" environment.
+  - repo: local
+    hooks:
+      - id: taplo-format
+        name: taplo format
+        entry: taplo format --check
+        language: system
+        types: [toml]
+      - id: clang-format
+        name: clang-format
+        entry: clang-format --dry-run --Werror
+        language: system
+        types_or: [c, c++]
+      - id: check-db
+        name: validate databases (msi + dbExpand)
+        entry: python tools/check_db.py smoke
+        language: system
+        pass_filenames: false
+        files: (\.db|\.template|\.substitutions|\.dbd|Makefile)$

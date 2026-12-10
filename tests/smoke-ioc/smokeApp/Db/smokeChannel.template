@@ -1,0 +1,11 @@
+record(ao, "$(P)$(CH):Setpoint") {
+    field(DESC, "$(DESC)")
+    field(PREC, "3")
+    field(FLNK, "$(P)$(CH):Readback")
+}
+
+record(ai, "$(P)$(CH):Readback") {
+    field(DESC, "$(DESC)")
+    field(INP, "$(P)$(CH):Setpoint")
+    field(PREC, "3")
+}

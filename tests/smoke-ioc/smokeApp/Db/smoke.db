@@ -1,0 +1,12 @@
+record(calc, "$(P)Heartbeat") {
+    field(DESC, "Increments once per second")
+    field(SCAN, "1 second")
+    field(CALC, "(A<9999)?A+1:0")
+    field(INPA, "$(P)Heartbeat")
+}
+
+record(stringin, "$(P)Version") {
+    field(DESC, "IOC application version")
+    field(VAL, "$(VERSION=unknown)")
+    field(PINI, "YES")
+}

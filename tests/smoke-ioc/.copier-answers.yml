@@ -1,0 +1,18 @@
+# Changes here will be overwritten by Copier; do not edit manually.
+_commit: 0763836
+_src_path: /home/jwlodek/Workspace/copier-epics-ioc
+app_name: smoke
+channel_url: file:///home/jwlodek/Workspace/epics-conda/channel
+display_managers:
+- adl
+- bob
+license: BSD-3-Clause
+maintainers:
+- jwlodek
+modules:
+- autosave
+package_name: smoke
+platforms:
+- linux-64
+summary: smoke EPICS IOC
+version: 0.1.0

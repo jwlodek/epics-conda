@@ -1,0 +1,6 @@
+file "smokeChannel.template" {
+    pattern
+    { CH,    DESC          }
+    { "CH1", "Channel 1"   }
+    { "CH2", "Channel 2"   }
+}

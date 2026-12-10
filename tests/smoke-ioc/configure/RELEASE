@@ -1,0 +1,3 @@
+# EPICS_BASE comes from configure/RELEASE.local, written by `pixi run configure`
+# (or by recipe/build.sh when packaging). All support modules install into EPICS_BASE.
+-include $(TOP)/configure/RELEASE.local
